@@ -2,13 +2,26 @@
 
 A background worker can keep sending heartbeats while its queue grows. This .NET 10 example reports liveness, readiness and progress separately through ASP.NET Core health checks.
 
+## Choose a language
+
+All four experimental source previews implement worker monitoring and replica groups against the [0.2-draft behavior contract](docs/CONTRACT.md). The HTTP health checks and stalled-worker sample are specific to .NET. Run each check separately from the repository root.
+
+| Source | Local checks |
+| --- | --- |
+| [.NET 10](src/) | `sh check.sh` runs the sample, adapter checks and eight regression cases |
+| [Go 1.27](go/README.md) | `sh go/check.sh` includes the 114 shared cases, eight regressions and race checks |
+| [Python](python/workerhealth.py) | `python3 -B verification/check.py python` and `python3 -B verification/edges.py` |
+| [TypeScript](typescript/workerhealth.ts) | `python3 -B verification/check.py typescript` and `node verification/edges.mjs` |
+
+See the [Python and TypeScript guide](verification/README.md) for supported runtimes and limits. Use snapshots from trusted monitors of the same worker. In Go, missing or unrecognized ownership makes a member unknown even when its reported state was unhealthy. Validate incoming ownership before aggregation. Python and TypeScript reject invalid ownership or overall state.
+
 ## Reproduce a stall
 
 Run `sh check-sample.sh` from the repository root with the .NET 10 SDK and a POSIX shell. It builds the source and checks the output against a [sample transcript](samples/StalledWorker/expected.txt).
 
 The [sample clock](samples/StalledWorker/Program.cs) advances eleven minutes in thirty-second steps. The worker keeps reporting two waiting items and claims none. Liveness and readiness stay healthy while progress becomes unhealthy. Completing an item restores progress.
 
-The host sets the deadlines. The sample uses ten minutes without useful work. Choose thresholds for your own queue and keep the liveness endpoint separate from the progress check. This experimental source preview covers the .NET implementation only.
+The host sets the deadlines. The sample uses ten minutes without useful work. Choose thresholds for your own queue and keep the liveness endpoint separate from the progress check.
 
 ## Wire a worker
 
