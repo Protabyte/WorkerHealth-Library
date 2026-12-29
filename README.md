@@ -2,16 +2,22 @@
 
 A background worker can keep sending heartbeats while its queue grows. This .NET 10 example reports liveness, readiness and progress separately through ASP.NET Core health checks.
 
+## Source layout
+
+Keep each implementation and its native build files under `src/<language>/`. Keep shared specifications, fixtures and verification tools outside the language directories.
+
+Go consumers moving from the previous layout must update the import from `github.com/Protabyte/WorkerHealth-Library/go` to `github.com/Protabyte/WorkerHealth-Library/src/go`.
+
 ## Choose a language
 
 All four experimental source previews implement worker monitoring and replica groups against the [0.2-draft behavior contract](docs/CONTRACT.md). The HTTP health checks and stalled-worker sample are specific to .NET. Run each check separately from the repository root.
 
 | Source | Local checks |
 | --- | --- |
-| [.NET 10](src/) | `sh check.sh` runs the sample, adapter checks and eight regression cases |
-| [Go 1.27](go/README.md) | `sh go/check.sh` includes the 114 shared cases, eight regressions and race checks |
-| [Python](python/workerhealth.py) | `python3 -B verification/check.py python` and `python3 -B verification/edges.py` |
-| [TypeScript](typescript/workerhealth.ts) | `python3 -B verification/check.py typescript` and `node verification/edges.mjs` |
+| [.NET 10](src/csharp/) | `sh check.sh` runs the sample, adapter checks and eight regression cases |
+| [Go 1.27](src/go/README.md) | `sh src/go/check.sh` includes the 114 shared cases, eight regressions and race checks |
+| [Python](src/python/workerhealth.py) | `python3 -B verification/check.py python` and `python3 -B verification/edges.py` |
+| [TypeScript](src/typescript/workerhealth.ts) | `python3 -B verification/check.py typescript` and `node verification/edges.mjs` |
 
 See the [Python and TypeScript guide](verification/README.md) for supported runtimes and limits. Use snapshots from trusted monitors of the same worker. In Go, missing or unrecognized ownership makes a member unknown even when its reported state was unhealthy. Validate incoming ownership before aggregation. Python and TypeScript reject invalid ownership or overall state.
 
@@ -25,7 +31,7 @@ The host sets the deadlines. The sample uses ten minutes without useful work. Ch
 
 ## Wire a worker
 
-Create one monitor per loop and retain it for the life of the run. Register the same instance with the [ASP.NET Core adapter](src/Protabyte.WorkerHealth.HealthChecks/README.md). When an item finishes, report useful work before completing its cycle. The sample uses the following sequence for one successful pass.
+Create one monitor per loop and retain it for the life of the run. Register the same instance with the [ASP.NET Core adapter](src/csharp/Protabyte.WorkerHealth.HealthChecks/README.md). When an item finishes, report useful work before completing its cycle. The sample uses the following sequence for one successful pass.
 
 ```csharp
 monitor.Heartbeat();

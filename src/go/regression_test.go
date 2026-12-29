@@ -7,12 +7,12 @@ import (
 	"testing"
 )
 
-// Runs ../fixtures/regression-cases.json. Its checks that no case can express
+// Runs ../../fixtures/regression-cases.json. Its checks that no case can express
 // are the ordinary tests TestClockIsReadUnderTheLock, TestGroupClock,
 // TestForget and TestSeeds.
 
 func TestRegressionCases(t *testing.T) {
-	data, err := os.ReadFile("../fixtures/regression-cases.json")
+	data, err := os.ReadFile("../../fixtures/regression-cases.json")
 	if err != nil {
 		t.Fatal(err)
 	}

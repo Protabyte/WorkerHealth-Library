@@ -7,6 +7,6 @@
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
   </PropertyGroup>
   <ItemGroup>
-    <ProjectReference Include="../../src/Protabyte.WorkerHealth.HealthChecks/Protabyte.WorkerHealth.HealthChecks.csproj" />
+    <ProjectReference Include="../../src/csharp/Protabyte.WorkerHealth.HealthChecks/Protabyte.WorkerHealth.HealthChecks.csproj" />
   </ItemGroup>
 </Project>

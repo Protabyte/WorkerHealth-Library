@@ -8,7 +8,7 @@ import (
 	"testing"
 )
 
-// Runs the public cases of ../fixtures/cases.json. Expected answers come from
+// Runs the public cases of ../../fixtures/cases.json. Expected answers come from
 // that file alone. The runner is in cases_test.go.
 
 // What the file holds for contract 0.2-draft. A change in the file must show
@@ -21,7 +21,7 @@ const (
 
 func loadCases(t *testing.T) caseFile {
 	t.Helper()
-	data, err := os.ReadFile("../fixtures/cases.json")
+	data, err := os.ReadFile("../../fixtures/cases.json")
 	if err != nil {
 		t.Fatal(err)
 	}

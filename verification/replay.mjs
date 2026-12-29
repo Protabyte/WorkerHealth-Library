@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs";
-import { Monitor, Group } from "../typescript/workerhealth.ts";
+import { Monitor, Group } from "../src/typescript/workerhealth.ts";
 function replay({ options, steps }) {
   let now = 0,
     jump = 0;

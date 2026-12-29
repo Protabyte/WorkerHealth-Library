@@ -1,6 +1,6 @@
 # WorkerHealth in Go
 
-A Go version of the worker monitor and the replica group. It reports liveness, readiness and progress separately, as the [behavior contract](../docs/CONTRACT.md) describes them (version 0.2-draft, sections 2 to 12). Standard library only.
+A Go version of the worker monitor and the replica group. It reports liveness, readiness and progress separately, as the [behavior contract](../../docs/CONTRACT.md) describes them (version 0.2-draft, sections 2 to 12). Standard library only.
 
 This is an experimental source preview. It has no health check adapter and no sample. The ASP.NET Core adapter and the stalled-worker sample in this repository are .NET only.
 
@@ -9,7 +9,7 @@ This is an experimental source preview. It has no health check adapter and no sa
 Create one monitor per loop and keep it for the life of the run. When an item finishes, report useful work before completing its cycle.
 
 ```go
-import workerhealth "github.com/Protabyte/WorkerHealth-Library/go"
+import workerhealth "github.com/Protabyte/WorkerHealth-Library/src/go"
 
 monitor, err := workerhealth.Start(
 	workerhealth.Identity{Worker: "mailer", Replica: "mailer-1", Run: runID},
@@ -49,7 +49,7 @@ This interface is proposed and may change. It is not part of the contract.
 
 ## Before using the signals
 
-The notes under the same heading in the [repository README](../README.md) come from the contract and its [decision notes](../docs/DECISIONS.md), which this version follows. These are specific to Go.
+The notes under the same heading in the [repository README](../../README.md) come from the contract and its [decision notes](../../docs/DECISIONS.md), which this version follows. These are specific to Go.
 
 - A caller error is a returned `error`. The signal then has no effect.
 - A `Clock` must not call back into the monitor or group that reads it. Each has one mutex, and it is not re-entrant.
@@ -75,8 +75,8 @@ The contract leaves these open. The code makes the choice shown, and a later con
 
 Run `sh check.sh` from this folder, or `GO=/path/to/go sh check.sh`. It needs Go 1.27 and downloads nothing. It checks formatting, runs `go vet`, runs the tests, and runs them again with the race detector, which needs a C compiler.
 
-The tests include the [114 shared cases](../fixtures/cases.json) with 276 checks and the [regression cases](../fixtures/regression-cases.json): 8 cases with 18 checks, each case in order and again each check alone. These local checks cover only part of the contract. They do not establish deployment readiness or certification under the [Protabyte specification](https://github.com/Protabyte/Specification-for-Autonomous-Systems).
+The tests include the [114 shared cases](../../fixtures/cases.json) with 276 checks and the [regression cases](../../fixtures/regression-cases.json): 8 cases with 18 checks, each case in order and again each check alone. These local checks cover only part of the contract. They do not establish deployment readiness or certification under the [Protabyte specification](https://github.com/Protabyte/Specification-for-Autonomous-Systems).
 
 ## License
 
-[Apache License, Version 2.0](../LICENSE) (SPDX `Apache-2.0`).
+[Apache License, Version 2.0](../../LICENSE) (SPDX `Apache-2.0`).

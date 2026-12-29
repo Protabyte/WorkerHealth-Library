@@ -3,7 +3,7 @@
     <OutputType>Exe</OutputType>
   </PropertyGroup>
   <ItemGroup>
-    <ProjectReference Include="../../src/Protabyte.WorkerHealth/Protabyte.WorkerHealth.csproj" />
+    <ProjectReference Include="../../src/csharp/Protabyte.WorkerHealth/Protabyte.WorkerHealth.csproj" />
   </ItemGroup>
   <ItemGroup>
     <!-- The accepted runner and clock, compiled here unchanged. -->

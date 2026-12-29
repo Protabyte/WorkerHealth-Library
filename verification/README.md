@@ -6,7 +6,7 @@ For a disabled worker, use `Monitor("replica1", disabled=True)` in Python or `Mo
 
 Supply finite seconds. Clocks, ages and budgets are rounded to integer microseconds at input, with ties toward positive infinity. Use durations of at least one microsecond. Equality is on time. Keep all microsecond values and arithmetic within the safe integer range in JavaScript, including wall times. JavaScript counts and units must be nonnegative safe integers. Keep host clocks monotonic and avoid reentrant callbacks.
 
-With the python directory on the import path and a configured options dictionary, record a successful cycle as follows.
+With `src/python/` on the import path and a configured options dictionary, record a successful cycle as follows.
 
 ```python
 from workerhealth import Monitor, Group
@@ -23,7 +23,7 @@ print(group.assess()["overall"])
 In TypeScript, use the same options with a literal demandTracking value.
 
 ```ts
-import { Monitor, Group } from "../typescript/workerhealth.ts";
+import { Monitor, Group } from "../src/typescript/workerhealth.ts";
 
 const worker = new Monitor("replica1", "run1", options);
 const cycle = worker.signal({op: "beginCycle"});
@@ -42,7 +42,7 @@ From the repository root with Python 3.10+ and Node with native TypeScript strip
 python3 -B verification/check.py
 python3 -B verification/edges.py
 node verification/edges.mjs
-tsc --strict --target ES2022 --module nodenext --noEmit typescript/workerhealth.ts
+tsc --strict --target ES2022 --module nodenext --noEmit src/typescript/workerhealth.ts
 ```
 
 The [114 shared cases](../fixtures/cases.json) and [eight regressions](../fixtures/regression-cases.json) give 294 checks on each of two read schedules. The shared harness verifies fixture hashes, replays each history with all reads and again with isolated reads, and compares only fields specified by the oracle. It ignores reason order. The supplementary tests cover selected input, clock and isolation cases. These development tests do not establish independent verification, full rule coverage, thread safety, platform qualification or production readiness. No HTTP adapters, metrics exporters, package distribution or historical experiment are included in these additions.

@@ -1,7 +1,7 @@
 // WH-OPT-01, WH-SAFE-01/04, WH-TIME-02/05 and WH-GRP-04
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { Monitor, Group } from "../typescript/workerhealth.ts";
+import { Monitor, Group } from "../src/typescript/workerhealth.ts";
 const { options } = JSON.parse(
   readFileSync(new URL("../fixtures/cases.json", import.meta.url)),
 );
