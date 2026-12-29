@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <IsPackable>false</IsPackable>
+    <Version>0.1.0-local.1</Version>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <Description>Liveness, readiness, progress and recovery of a background worker.</Description>
+    <!-- No build machine paths or repository address in the package. -->
+    <PathMap>$(MSBuildThisFileDirectory)=/_/$(MSBuildProjectName)/</PathMap>
+    <EnableSourceLink>false</EnableSourceLink>
+  </PropertyGroup>
+  <ItemGroup>
+    <None Include="README.md" Pack="true" PackagePath="/" />
+  </ItemGroup>
+</Project>

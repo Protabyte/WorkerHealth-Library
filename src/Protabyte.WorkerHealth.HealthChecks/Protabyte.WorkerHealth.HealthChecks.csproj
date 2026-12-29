@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <IsPackable>false</IsPackable>
+    <Version>0.1.0-local.1</Version>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <Description>ASP.NET Core health checks for Protabyte.WorkerHealth.</Description>
+    <!-- No build machine paths or repository address in the package. -->
+    <PathMap>$(MSBuildThisFileDirectory)=/_/$(MSBuildProjectName)/</PathMap>
+    <EnableSourceLink>false</EnableSourceLink>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- The health check types ship with the installed ASP.NET Core; nothing is downloaded. -->
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <ProjectReference Include="../Protabyte.WorkerHealth/Protabyte.WorkerHealth.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Protabyte.WorkerHealth.HealthChecks.Tests" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="README.md" Pack="true" PackagePath="/" />
+  </ItemGroup>
+</Project>

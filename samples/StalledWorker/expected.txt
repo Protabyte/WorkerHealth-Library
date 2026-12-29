@@ -1,0 +1,4 @@
+started                      live=Healthy ready=Unhealthy progress=Degraded (starting)
+first item done              live=Healthy ready=Healthy progress=Healthy (active)
+11 minutes of empty claims   live=Healthy ready=Healthy progress=Unhealthy (stalled: no_useful_progress, recovery_unconfirmed)
+an item is done again        live=Healthy ready=Healthy progress=Healthy (active)

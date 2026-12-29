@@ -1,0 +1,1035 @@
+{
+ "contractVersion": "0.2-draft",
+ "status": "Regression cases for known gaps in the checks. Not part of the accepted qualification. Expected answers derived twice, both times by AI systems of one model family.",
+ "semantics": [
+  "Times are seconds on the monitor's monotonic clock. A case's options override the file's.",
+  "Events run in time order; at one time, in the listed order. A check at t sees every event at or before t and none after.",
+  "Checks are independent reads. An implementation must give the same answers if the earlier checks are skipped.",
+  "publish captures that replica's snapshot and gives it to the group. A group check sees only published snapshots.",
+  "capture takes that replica's snapshot and keeps it under the name in as. A publish with snapshot gives the group that kept one instead of a new one, as a late report would.",
+  "Only listed keys are compared. reasons and notReadyReasons are compared as sets. recovery is compared key by key, including the absence of openedAt, cause, failedCycles and lastClosed. lastClosed.seconds is the duration.",
+  "demand is compared by state only. unresolved true means the stall cause is marked unresolved.",
+  "A start event with a null or missing seed supplies no seed.",
+  "A demand event's age, when present, is how old the reading already is, in seconds.",
+  "pendingCount is the count while demand is pending, otherwise null. runs gives the run of each group member."
+ ],
+ "options": {
+  "heartbeatTimeout": 60,
+  "startupDeadline": 120,
+  "nextCycleDeadline": 90,
+  "cycleBudget": 300,
+  "usefulProgressDeadline": 600,
+  "demandMaxAge": 120,
+  "dependencyMaxAge": 120,
+  "demandTracking": "tracked",
+  "snapshotMaxAge": 60,
+  "ownerlessDeadline": 180,
+  "maxCycleBudget": 1800
+ },
+ "cases": [
+  {
+   "id": "WH-C-115",
+   "title": "An earlier report of a finished run does not bring it back",
+   "requirements": [
+    "WH-GRP-04",
+    "WH-GRP-05"
+   ],
+   "dependsOnDecision": [
+    "D-18"
+   ],
+   "events": [
+    {
+     "at": 0,
+     "op": "start",
+     "replica": "r1",
+     "run": "a"
+    },
+    {
+     "at": 5,
+     "op": "capture",
+     "replica": "r1",
+     "as": "s1"
+    },
+    {
+     "at": 10,
+     "op": "completed",
+     "replica": "r1"
+    },
+    {
+     "at": 10,
+     "op": "publish",
+     "replica": "r1"
+    },
+    {
+     "at": 11,
+     "op": "publish",
+     "replica": "r1",
+     "snapshot": "s1"
+    }
+   ],
+   "checks": [
+    {
+     "at": 12,
+     "group": {
+      "overall": "unknown",
+      "replicas": {},
+      "runs": {},
+      "reasons": []
+     }
+    }
+   ]
+  },
+  {
+   "id": "WH-C-116",
+   "title": "Beginning a pass is a sign of life, and a short heartbeat limit is kept as given",
+   "requirements": [
+    "WH-LIV-01",
+    "WH-OPT-01"
+   ],
+   "dependsOnDecision": [],
+   "options": {
+    "heartbeatTimeout": 5
+   },
+   "events": [
+    {
+     "at": 0,
+     "op": "start",
+     "replica": "r1",
+     "run": "a"
+    },
+    {
+     "at": 10,
+     "op": "beginCycle",
+     "replica": "r1",
+     "cycle": "c1"
+    }
+   ],
+   "checks": [
+    {
+     "at": 14,
+     "replica": "r1",
+     "expect": {
+      "liveness": "live",
+      "readiness": "not_ready",
+      "notReadyReasons": [
+       "starting"
+      ],
+      "progress": "starting",
+      "overall": "starting",
+      "reasons": [],
+      "unresolved": false,
+      "demand": "unknown",
+      "pendingCount": null,
+      "dependencies": {},
+      "rejectedSignals": 0,
+      "recovery": {
+       "open": false,
+       "history": "unknown"
+      }
+     }
+    },
+    {
+     "at": 16,
+     "replica": "r1",
+     "expect": {
+      "liveness": "not_live",
+      "readiness": "not_ready",
+      "notReadyReasons": [
+       "not_live",
+       "starting"
+      ],
+      "progress": "starting",
+      "overall": "unhealthy",
+      "reasons": [
+       "not_live"
+      ],
+      "unresolved": false,
+      "demand": "unknown",
+      "pendingCount": null,
+      "dependencies": {},
+      "rejectedSignals": 0,
+      "recovery": {
+       "open": false,
+       "history": "unknown"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "WH-C-117",
+   "title": "Standby, empty passes, stopping and completing",
+   "requirements": [
+    "WH-STA-05",
+    "WH-REC-03",
+    "WH-REC-04",
+    "WH-REC-05",
+    "WH-TIME-05",
+    "WH-DEM-01",
+    "WH-PRG-02"
+   ],
+   "dependsOnDecision": [
+    "D-02"
+   ],
+   "events": [
+    {
+     "at": 0,
+     "op": "start",
+     "replica": "r1",
+     "run": "a",
+     "seed": {}
+    },
+    {
+     "at": 0,
+     "op": "start",
+     "replica": "r2",
+     "run": "a"
+    },
+    {
+     "at": 0,
+     "op": "start",
+     "replica": "r3",
+     "run": "a"
+    },
+    {
+     "at": 0,
+     "op": "start",
+     "replica": "r4",
+     "run": "a"
+    },
+    {
+     "at": 0,
+     "op": "beginCycle",
+     "replica": "r2",
+     "cycle": "c1"
+    },
+    {
+     "at": 0,
+     "op": "beginCycle",
+     "replica": "r3",
+     "cycle": "c1"
+    },
+    {
+     "at": 1,
+     "op": "endCycle",
+     "replica": "r2",
+     "cycle": "c1",
+     "result": "failed",
+     "code": "store.timeout"
+    },
+    {
+     "at": 1,
+     "op": "endCycle",
+     "replica": "r3",
+     "cycle": "c1",
+     "result": "noWorkClaimed"
+    },
+    {
+     "at": 2,
+     "op": "beginCycle",
+     "replica": "r2",
+     "cycle": "c2"
+    },
+    {
+     "at": 2,
+     "op": "stopping",
+     "replica": "r3"
+    },
+    {
+     "at": 2,
+     "op": "completed",
+     "replica": "r4"
+    },
+    {
+     "at": 3,
+     "op": "useful",
+     "replica": "r2",
+     "cycle": "c2",
+     "units": 1
+    },
+    {
+     "at": 3,
+     "op": "demand",
+     "replica": "r3",
+     "count": 3
+    },
+    {
+     "at": 3,
+     "op": "demand",
+     "replica": "r4",
+     "count": 3
+    },
+    {
+     "at": 4,
+     "op": "endCycle",
+     "replica": "r2",
+     "cycle": "c2",
+     "result": "noWorkClaimed"
+    },
+    {
+     "at": 4,
+     "op": "admission",
+     "replica": "r3",
+     "admitted": false
+    },
+    {
+     "at": 5,
+     "op": "startupFailed",
+     "replica": "r1",
+     "code": "config.rejected"
+    },
+    {
+     "at": 10,
+     "op": "ownership",
+     "replica": "r1",
+     "state": "standby"
+    },
+    {
+     "at": 60,
+     "op": "heartbeat",
+     "replica": "r3"
+    }
+   ],
+   "checks": [
+    {
+     "at": 5,
+     "replica": "r2",
+     "expect": {
+      "liveness": "live",
+      "readiness": "ready",
+      "notReadyReasons": [],
+      "progress": "active",
+      "overall": "degraded",
+      "reasons": [
+       "recovery_unconfirmed"
+      ],
+      "unresolved": false,
+      "demand": "unknown",
+      "pendingCount": null,
+      "dependencies": {},
+      "rejectedSignals": 0,
+      "recovery": {
+       "open": true,
+       "history": "unknown",
+       "openedAt": 1,
+       "cause": "store.timeout",
+       "failedCycles": 1
+      }
+     }
+    },
+    {
+     "at": 10,
+     "replica": "r4",
+     "expect": {
+      "liveness": "not_applicable",
+      "readiness": "not_ready",
+      "notReadyReasons": [
+       "completed"
+      ],
+      "progress": "completed",
+      "overall": "not_applicable",
+      "reasons": [],
+      "unresolved": false,
+      "demand": "pending",
+      "pendingCount": 3,
+      "dependencies": {},
+      "rejectedSignals": 0,
+      "recovery": {
+       "open": false,
+       "history": "unknown"
+      }
+     }
+    },
+    {
+     "at": 11,
+     "replica": "r1",
+     "expect": {
+      "liveness": "live",
+      "readiness": "ready",
+      "notReadyReasons": [],
+      "progress": "standby",
+      "overall": "degraded",
+      "reasons": [
+       "recovery_unconfirmed"
+      ],
+      "unresolved": false,
+      "demand": "unknown",
+      "pendingCount": null,
+      "dependencies": {},
+      "rejectedSignals": 0,
+      "recovery": {
+       "open": true,
+       "history": "known",
+       "openedAt": 5,
+       "cause": "config.rejected",
+       "failedCycles": 0
+      }
+     }
+    },
+    {
+     "at": 100,
+     "replica": "r3",
+     "expect": {
+      "liveness": "live",
+      "readiness": "not_ready",
+      "notReadyReasons": [
+       "stopping",
+       "admission_refused"
+      ],
+      "progress": "stopping",
+      "overall": "degraded",
+      "reasons": [
+       "stopping",
+       "admission_refused"
+      ],
+      "unresolved": false,
+      "demand": "pending",
+      "pendingCount": 3,
+      "dependencies": {},
+      "rejectedSignals": 0,
+      "recovery": {
+       "open": false,
+       "history": "unknown"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "WH-C-118",
+   "title": "Ownerless time counts from the earliest run start",
+   "requirements": [
+    "WH-GRP-06"
+   ],
+   "dependsOnDecision": [
+    "D-04",
+    "D-19"
+   ],
+   "events": [
+    {
+     "at": 0,
+     "op": "start",
+     "replica": "r1",
+     "run": "a"
+    },
+    {
+     "at": 1,
+     "op": "ownership",
+     "replica": "r1",
+     "state": "standby"
+    },
+    {
+     "at": 60,
+     "op": "ownership",
+     "replica": "r1",
+     "state": "standby"
+    },
+    {
+     "at": 100,
+     "op": "start",
+     "replica": "r2",
+     "run": "a"
+    },
+    {
+     "at": 101,
+     "op": "ownership",
+     "replica": "r2",
+     "state": "standby"
+    },
+    {
+     "at": 120,
+     "op": "ownership",
+     "replica": "r1",
+     "state": "standby"
+    },
+    {
+     "at": 150,
+     "op": "ownership",
+     "replica": "r2",
+     "state": "standby"
+    },
+    {
+     "at": 170,
+     "op": "ownership",
+     "replica": "r1",
+     "state": "standby"
+    },
+    {
+     "at": 170,
+     "op": "ownership",
+     "replica": "r2",
+     "state": "standby"
+    },
+    {
+     "at": 170,
+     "op": "publish",
+     "replica": "r1"
+    },
+    {
+     "at": 170,
+     "op": "publish",
+     "replica": "r2"
+    }
+   ],
+   "checks": [
+    {
+     "at": 180,
+     "group": {
+      "overall": "healthy",
+      "replicas": {
+       "r1": "healthy",
+       "r2": "healthy"
+      },
+      "runs": {
+       "r1": "a",
+       "r2": "a"
+      },
+      "reasons": []
+     }
+    },
+    {
+     "at": 181,
+     "group": {
+      "overall": "unhealthy",
+      "replicas": {
+       "r1": "healthy",
+       "r2": "healthy"
+      },
+      "runs": {
+       "r1": "a",
+       "r2": "a"
+      },
+      "reasons": [
+       "no_active_replica"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "WH-C-119",
+   "title": "Without demand tracking no lack of progress is reported",
+   "requirements": [
+    "WH-PRG-03",
+    "WH-PRG-06"
+   ],
+   "dependsOnDecision": [],
+   "options": {
+    "demandTracking": "none",
+    "usefulProgressDeadline": 30
+   },
+   "events": [
+    {
+     "at": 0,
+     "op": "start",
+     "replica": "r1",
+     "run": "a"
+    },
+    {
+     "at": 0,
+     "op": "beginCycle",
+     "replica": "r1",
+     "cycle": "c1"
+    },
+    {
+     "at": 1,
+     "op": "endCycle",
+     "replica": "r1",
+     "cycle": "c1",
+     "result": "noWorkClaimed"
+    },
+    {
+     "at": 2,
+     "op": "demand",
+     "replica": "r1",
+     "count": 5
+    },
+    {
+     "at": 40,
+     "op": "heartbeat",
+     "replica": "r1"
+    }
+   ],
+   "checks": [
+    {
+     "at": 50,
+     "replica": "r1",
+     "expect": {
+      "liveness": "live",
+      "readiness": "ready",
+      "notReadyReasons": [],
+      "progress": "unverified",
+      "overall": "healthy",
+      "reasons": [],
+      "unresolved": false,
+      "demand": "not_tracked",
+      "pendingCount": null,
+      "dependencies": {},
+      "rejectedSignals": 0,
+      "recovery": {
+       "open": false,
+       "history": "unknown"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "WH-C-120",
+   "title": "What restarts the progress limit, and which pass can extend it",
+   "requirements": [
+    "WH-PRG-03",
+    "WH-PRG-04",
+    "WH-STA-03",
+    "WH-STA-04",
+    "WH-REC-01"
+   ],
+   "dependsOnDecision": [
+    "D-03",
+    "D-17"
+   ],
+   "options": {
+    "usefulProgressDeadline": 30
+   },
+   "events": [
+    {
+     "at": 0,
+     "op": "start",
+     "replica": "r1",
+     "run": "a"
+    },
+    {
+     "at": 0,
+     "op": "beginCycle",
+     "replica": "r1",
+     "cycle": "c1"
+    },
+    {
+     "at": 0,
+     "op": "start",
+     "replica": "r2",
+     "run": "a"
+    },
+    {
+     "at": 0,
+     "op": "beginCycle",
+     "replica": "r2",
+     "cycle": "c1"
+    },
+    {
+     "at": 0,
+     "op": "start",
+     "replica": "r3",
+     "run": "a"
+    },
+    {
+     "at": 0,
+     "op": "beginCycle",
+     "replica": "r3",
+     "cycle": "c1"
+    },
+    {
+     "at": 0,
+     "op": "start",
+     "replica": "r4",
+     "run": "a"
+    },
+    {
+     "at": 1,
+     "op": "endCycle",
+     "replica": "r1",
+     "cycle": "c1",
+     "result": "noWorkClaimed"
+    },
+    {
+     "at": 1,
+     "op": "endCycle",
+     "replica": "r2",
+     "cycle": "c1",
+     "result": "noWorkClaimed"
+    },
+    {
+     "at": 1,
+     "op": "endCycle",
+     "replica": "r3",
+     "cycle": "c1",
+     "result": "noWorkClaimed"
+    },
+    {
+     "at": 2,
+     "op": "demand",
+     "replica": "r1",
+     "count": 5
+    },
+    {
+     "at": 2,
+     "op": "demand",
+     "replica": "r2",
+     "count": 5
+    },
+    {
+     "at": 2,
+     "op": "demand",
+     "replica": "r3",
+     "count": 5
+    },
+    {
+     "at": 3,
+     "op": "beginCycle",
+     "replica": "r1",
+     "cycle": "c2"
+    },
+    {
+     "at": 3,
+     "op": "beginCycle",
+     "replica": "r2",
+     "cycle": "c2"
+    },
+    {
+     "at": 4,
+     "op": "ownership",
+     "replica": "r2",
+     "state": "standby"
+    },
+    {
+     "at": 5,
+     "op": "ownership",
+     "replica": "r2",
+     "state": "active"
+    },
+    {
+     "at": 6,
+     "op": "beginCycle",
+     "replica": "r2",
+     "cycle": "c3",
+     "budget": 100
+    },
+    {
+     "at": 20,
+     "op": "useful",
+     "replica": "r1",
+     "cycle": "c2",
+     "units": 1
+    },
+    {
+     "at": 40,
+     "op": "beginCycle",
+     "replica": "r3",
+     "cycle": "c2"
+    },
+    {
+     "at": 60,
+     "op": "heartbeat",
+     "replica": "r4"
+    },
+    {
+     "at": 130,
+     "op": "beginCycle",
+     "replica": "r4",
+     "cycle": "c1"
+    }
+   ],
+   "checks": [
+    {
+     "at": 40,
+     "replica": "r1",
+     "expect": {
+      "liveness": "live",
+      "readiness": "ready",
+      "notReadyReasons": [],
+      "progress": "active",
+      "overall": "healthy",
+      "reasons": [],
+      "unresolved": false,
+      "demand": "pending",
+      "pendingCount": 5,
+      "dependencies": {},
+      "rejectedSignals": 0,
+      "recovery": {
+       "open": false,
+       "history": "unknown"
+      }
+     }
+    },
+    {
+     "at": 40,
+     "replica": "r3",
+     "expect": {
+      "liveness": "live",
+      "readiness": "ready",
+      "notReadyReasons": [],
+      "progress": "stalled",
+      "overall": "unhealthy",
+      "reasons": [
+       "no_useful_progress",
+       "recovery_unconfirmed"
+      ],
+      "unresolved": false,
+      "demand": "pending",
+      "pendingCount": 5,
+      "dependencies": {},
+      "rejectedSignals": 0,
+      "recovery": {
+       "open": true,
+       "history": "unknown",
+       "openedAt": 32,
+       "cause": "no_useful_progress",
+       "failedCycles": 0
+      }
+     }
+    },
+    {
+     "at": 50,
+     "replica": "r2",
+     "expect": {
+      "liveness": "live",
+      "readiness": "ready",
+      "notReadyReasons": [],
+      "progress": "active",
+      "overall": "healthy",
+      "reasons": [],
+      "unresolved": false,
+      "demand": "pending",
+      "pendingCount": 5,
+      "dependencies": {},
+      "rejectedSignals": 0,
+      "recovery": {
+       "open": false,
+       "history": "unknown"
+      }
+     }
+    },
+    {
+     "at": 51,
+     "replica": "r1",
+     "expect": {
+      "liveness": "live",
+      "readiness": "ready",
+      "notReadyReasons": [],
+      "progress": "stalled",
+      "overall": "unhealthy",
+      "reasons": [
+       "no_useful_progress",
+       "recovery_unconfirmed"
+      ],
+      "unresolved": false,
+      "demand": "pending",
+      "pendingCount": 5,
+      "dependencies": {},
+      "rejectedSignals": 0,
+      "recovery": {
+       "open": true,
+       "history": "unknown",
+       "openedAt": 50,
+       "cause": "no_useful_progress",
+       "failedCycles": 0
+      }
+     }
+    },
+    {
+     "at": 130,
+     "replica": "r4",
+     "expect": {
+      "liveness": "live",
+      "readiness": "not_ready",
+      "notReadyReasons": [
+       "startup_failed"
+      ],
+      "progress": "startup_failed",
+      "overall": "unhealthy",
+      "reasons": [
+       "startup_deadline_exceeded",
+       "recovery_unconfirmed"
+      ],
+      "unresolved": false,
+      "demand": "unknown",
+      "pendingCount": null,
+      "dependencies": {},
+      "rejectedSignals": 0,
+      "recovery": {
+       "open": true,
+       "history": "unknown",
+       "openedAt": 120,
+       "cause": "startup_deadline_exceeded",
+       "failedCycles": 0
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "WH-C-121",
+   "title": "A starting replica is not hidden by a healthy one",
+   "requirements": [
+    "WH-GRP-02"
+   ],
+   "dependsOnDecision": [],
+   "events": [
+    {
+     "at": 0,
+     "op": "start",
+     "replica": "r1",
+     "run": "a"
+    },
+    {
+     "at": 0,
+     "op": "start",
+     "replica": "r2",
+     "run": "a"
+    },
+    {
+     "at": 1,
+     "op": "beginCycle",
+     "replica": "r1",
+     "cycle": "c1"
+    },
+    {
+     "at": 2,
+     "op": "endCycle",
+     "replica": "r1",
+     "cycle": "c1",
+     "result": "noWorkClaimed"
+    },
+    {
+     "at": 3,
+     "op": "demand",
+     "replica": "r1",
+     "count": 0
+    },
+    {
+     "at": 5,
+     "op": "publish",
+     "replica": "r1"
+    },
+    {
+     "at": 5,
+     "op": "publish",
+     "replica": "r2"
+    }
+   ],
+   "checks": [
+    {
+     "at": 6,
+     "group": {
+      "overall": "starting",
+      "replicas": {
+       "r1": "healthy",
+       "r2": "starting"
+      },
+      "runs": {
+       "r1": "a",
+       "r2": "a"
+      },
+      "reasons": []
+     }
+    }
+   ]
+  },
+  {
+   "id": "WH-C-122",
+   "title": "The budget ceiling applies to the first pass",
+   "requirements": [
+    "WH-CYC-07",
+    "WH-STA-04",
+    "WH-REC-01"
+   ],
+   "dependsOnDecision": [
+    "D-03",
+    "D-12"
+   ],
+   "options": {
+    "maxCycleBudget": 200,
+    "cycleBudget": 100
+   },
+   "events": [
+    {
+     "at": 0,
+     "op": "start",
+     "replica": "r1",
+     "run": "a"
+    },
+    {
+     "at": 10,
+     "op": "beginCycle",
+     "replica": "r1",
+     "cycle": "c1",
+     "budget": 10000
+    },
+    {
+     "at": 60,
+     "op": "heartbeat",
+     "replica": "r1"
+    },
+    {
+     "at": 110,
+     "op": "heartbeat",
+     "replica": "r1"
+    },
+    {
+     "at": 160,
+     "op": "heartbeat",
+     "replica": "r1"
+    },
+    {
+     "at": 210,
+     "op": "heartbeat",
+     "replica": "r1"
+    }
+   ],
+   "checks": [
+    {
+     "at": 150,
+     "replica": "r1",
+     "expect": {
+      "liveness": "live",
+      "readiness": "not_ready",
+      "notReadyReasons": [
+       "starting"
+      ],
+      "progress": "starting",
+      "overall": "starting",
+      "reasons": [],
+      "unresolved": false,
+      "demand": "unknown",
+      "pendingCount": null,
+      "dependencies": {},
+      "rejectedSignals": 0,
+      "recovery": {
+       "open": false,
+       "history": "unknown"
+      }
+     }
+    },
+    {
+     "at": 211,
+     "replica": "r1",
+     "expect": {
+      "liveness": "live",
+      "readiness": "not_ready",
+      "notReadyReasons": [
+       "startup_failed"
+      ],
+      "progress": "startup_failed",
+      "overall": "unhealthy",
+      "reasons": [
+       "startup_deadline_exceeded",
+       "recovery_unconfirmed"
+      ],
+      "unresolved": false,
+      "demand": "unknown",
+      "pendingCount": null,
+      "dependencies": {},
+      "rejectedSignals": 0,
+      "recovery": {
+       "open": true,
+       "history": "unknown",
+       "openedAt": 210,
+       "cause": "startup_deadline_exceeded",
+       "failedCycles": 0
+      }
+     }
+    }
+   ]
+  }
+ ]
+}

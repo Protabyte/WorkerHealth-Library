@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/Protabyte.WorkerHealth/Protabyte.WorkerHealth.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- The accepted runner and clock, compiled here unchanged. -->
+    <Compile Include="../Protabyte.WorkerHealth.Cases/ControlledClock.cs" Link="Accepted/ControlledClock.cs" />
+    <Compile Include="../Protabyte.WorkerHealth.Cases/ISubject.cs" Link="Accepted/ISubject.cs" />
+    <Compile Include="../Protabyte.WorkerHealth.Cases/LibrarySubject.cs" Link="Accepted/LibrarySubject.cs" />
+    <Compile Include="../Protabyte.WorkerHealth.Cases/Runner.cs" Link="Accepted/Runner.cs" />
+  </ItemGroup>
+</Project>
